@@ -12,6 +12,9 @@ export async function proxy(request: NextRequest) {
   // The Mac companion signs its calls with its own device token, which the route checks.
   if (pathname === "/api/mac" && request.method === "POST" && request.headers.get("authorization")) return NextResponse.next();
 
+  // A webhook trigger carries the agent's own trigger token in its path, which the route checks.
+  if (request.method === "POST" && /^\/api\/agents\/trigger\/[\w-]{20,80}$/.test(pathname)) return NextResponse.next();
+
   // An external scheduler may call the agent tick with the cron secret.
   const cronSecret = process.env.CRON_SECRET;
   if (pathname === "/api/agents/tick" && cronSecret && request.headers.get("authorization") === `Bearer ${cronSecret}`) return NextResponse.next();
